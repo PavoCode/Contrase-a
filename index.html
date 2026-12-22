@@ -22,7 +22,7 @@
     height: 100%;
     overflow: hidden;
     background: #000;
-    font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
   }
 
   .phone {
@@ -33,22 +33,22 @@
     background: #000;
   }
 
-  /* ===== FONDO ===== */
+  /* ===== FONDO DE PANTALLA ===== */
   .wallpaper {
     position: absolute;
     inset: 0;
     z-index: 0;
     background-color: #000;
     background-image:
-      linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.05) 24%, rgba(0,0,0,0.05) 76%, rgba(0,0,0,0.75) 100%),
-      url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1000&auto=format&fit=crop');
+      linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 25%, rgba(0,0,0,0.1) 75%, rgba(0,0,0,0.8) 100%),
+      url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop');
     background-size: cover;
     background-position: center;
     transition: filter 0.35s ease, transform 0.35s ease;
   }
 
   .wallpaper.blurred {
-    filter: blur(28px) brightness(0.45);
+    filter: blur(30px) brightness(0.4);
     transform: scale(1.08);
   }
 
@@ -70,6 +70,7 @@
     transform: translateY(-30px) scale(1.03);
   }
 
+  /* Barra superior sin cápsula central */
   .top-bar {
     position: absolute;
     top: 0;
@@ -86,31 +87,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.2px;
-  }
-
-  .top-capsule-lock {
-    position: absolute;
-    top: 11px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 126px;
-    height: 37px;
-    border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.22);
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding-left: 17px;
-  }
-
-  .top-capsule-lock svg {
-    width: 13px;
-    height: 17px;
-    opacity: 0.95;
   }
 
   .top-right-icons {
@@ -119,19 +98,20 @@
     gap: 6px;
   }
 
+  /* Fecha y hora estilo iOS 18 */
   .date {
-    margin-top: 72px;
+    margin-top: 64px;
     font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'Helvetica Neue', sans-serif;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 600;
     letter-spacing: -0.2px;
     text-shadow: 0 1px 8px rgba(0,0,0,0.35);
   }
 
   .time {
-    margin-top: 2px;
+    margin-top: 4px;
     font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'Helvetica Neue', sans-serif;
-    font-size: 108px;
+    font-size: 112px;
     font-weight: 700;
     letter-spacing: -5px;
     line-height: 1.02;
@@ -148,7 +128,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-top: 84px;
+    padding-top: 76px;
     background: rgba(0, 0, 0, 0.32);
     transform: translateY(100%);
     transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.3, 1);
@@ -158,32 +138,6 @@
     transform: translateY(0);
   }
 
-  .top-capsule {
-    width: 190px;
-    height: 52px;
-    border-radius: 26px;
-    border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(0,0,0,0.35);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 18px;
-    margin-bottom: 56px;
-    margin-top: 8px;
-  }
-
-  .capsule-lock {
-    width: 20px;
-    height: 24px;
-    opacity: 0.95;
-  }
-
-  .capsule-faceid {
-    width: 26px;
-    height: 26px;
-    opacity: 0.45;
-  }
-
   .passcode-title {
     font-size: 20px;
     font-weight: 400;
@@ -191,32 +145,33 @@
     text-align: center;
     line-height: 1.35;
     padding: 0 34px;
-    margin-bottom: 26px;
+    margin-bottom: 28px;
     letter-spacing: -0.3px;
     text-shadow: 0 1px 12px rgba(0,0,0,0.4);
   }
 
+  /* Puntos más grandes (proporción real iOS) */
   .dots-wrapper {
     display: flex;
     justify-content: center;
-    margin-bottom: 74px;
+    margin-bottom: 68px;
     position: relative;
-    height: 20px;
+    height: 26px;
   }
 
   .dots {
     display: flex;
-    gap: 26px;
+    gap: 30px;
     align-items: center;
     justify-content: center;
     position: relative;
   }
 
   .dot {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    border: 1.8px solid rgba(255,255,255,0.85);
+    border: 2px solid rgba(255,255,255,0.85);
     background: transparent;
     transition: background 0.1s, border-color 0.1s, opacity 0.2s;
   }
@@ -226,16 +181,15 @@
     border-color: #fff;
   }
 
-  /* ===== ANIMACIÓN DE ERROR REAL DE iOS ===== */
-  /* Temblor brusco hacia la izquierda + rebote con amplitud decreciente */
+  /* Animación de error real de iOS: temblor y desvanecimiento */
   @keyframes iosShake {
     0%   { transform: translateX(0); }
-    10%  { transform: translateX(-16px); }
-    22%  { transform: translateX(12px); }
-    34%  { transform: translateX(-9px); }
-    46%  { transform: translateX(7px); }
-    58%  { transform: translateX(-5px); }
-    70%  { transform: translateX(3px); }
+    10%  { transform: translateX(-18px); }
+    22%  { transform: translateX(14px); }
+    34%  { transform: translateX(-11px); }
+    46%  { transform: translateX(8px); }
+    58%  { transform: translateX(-6px); }
+    70%  { transform: translateX(4px); }
     82%  { transform: translateX(-2px); }
     92%  { transform: translateX(1px); }
     100% { transform: translateX(0); }
@@ -245,29 +199,28 @@
     animation: iosShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   }
 
-  /* Desvanecimiento de puntos llenos a vacíos */
   .dots.fade-out .dot.filled {
     background: transparent;
     border-color: rgba(255,255,255,0.85);
     opacity: 0.3;
   }
 
-  /* ===== TECLADO ===== */
+  /* ===== TECLADO NUMÉRICO MÁS GRANDE ===== */
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 15px 26px;
-    width: 268px;
-    margin-top: 14px;
+    gap: 18px 26px;
+    width: 306px;
+    margin-top: 12px;
   }
 
   .key {
-    height: 74px;
+    height: 86px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.16);
     border: none;
     color: #fff;
-    font-size: 32px;
+    font-size: 38px;
     font-weight: 300;
     font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
     cursor: pointer;
@@ -283,14 +236,13 @@
   }
 
   .key:active {
-    background: rgba(255,255,255,0.35);
-    transform: scale(0.92);
+    background: rgba(255,255,255,0.38);
+    transform: scale(0.93);
   }
 
-  /* Animación de salto del número (estilo iOS 26) */
   @keyframes numberPop {
     0%   { transform: scale(1); }
-    40%  { transform: scale(1.15); }
+    40%  { transform: scale(1.14); }
     100% { transform: scale(1); }
   }
 
@@ -299,10 +251,10 @@
   }
 
   .key .sub {
-    font-size: 9px;
-    letter-spacing: 2.2px;
+    font-size: 10px;
+    letter-spacing: 2.5px;
     opacity: 0.55;
-    margin-top: 2px;
+    margin-top: 3px;
     font-weight: 500;
   }
 
@@ -319,12 +271,12 @@
   /* ===== EMERGENCIA / ELIMINAR ===== */
   .bottom-actions {
     position: absolute;
-    bottom: 78px;
+    bottom: 74px;
     left: 0;
     right: 0;
     display: flex;
     justify-content: space-between;
-    padding: 0 42px;
+    padding: 0 40px;
     z-index: 6;
   }
 
@@ -332,7 +284,7 @@
     background: transparent;
     border: none;
     color: #fff;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 400;
     font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
     letter-spacing: -0.2px;
@@ -346,7 +298,7 @@
     opacity: 0.5;
   }
 
-  /* ===== TRUCO ===== */
+  /* ===== TRUCO: CONTRASEÑA REVELADA ===== */
   .revealed-pass {
     position: absolute;
     top: 18%;
@@ -355,7 +307,7 @@
     background: rgba(0, 0, 0, 0.9);
     color: #0f0;
     font-family: 'Courier New', monospace;
-    font-size: 34px;
+    font-size: 36px;
     font-weight: bold;
     letter-spacing: 8px;
     padding: 12px 26px;
@@ -373,7 +325,7 @@
     transform: translateX(-50%) scale(1);
   }
 
-  /* ===== BARRA INFERIOR ===== */
+  /* ===== BARRA BLANCA INFERIOR ===== */
   .home-indicator {
     position: absolute;
     bottom: 8px;
@@ -388,25 +340,25 @@
   }
 
   @media (max-height: 780px) {
-    .time { font-size: 88px; }
-    .date { margin-top: 64px; font-size: 19px; }
-    .passcode-panel { padding-top: 68px; }
-    .top-capsule { margin-bottom: 38px; }
-    .passcode-title { font-size: 18px; margin-bottom: 20px; }
-    .dots-wrapper { margin-bottom: 52px; }
-    .key { height: 64px; font-size: 29px; }
-    .keypad { gap: 12px 20px; width: 244px; }
+    .time { font-size: 92px; }
+    .passcode-panel { padding-top: 60px; }
+    .passcode-title { font-size: 18px; margin-bottom: 22px; }
+    .dots-wrapper { margin-bottom: 48px; height: 24px; }
+    .dot { width: 18px; height: 18px; }
+    .dots { gap: 26px; }
+    .key { height: 76px; font-size: 34px; }
+    .keypad { gap: 14px 22px; width: 278px; }
   }
 
   @media (max-height: 680px) {
-    .time { font-size: 72px; }
-    .date { margin-top: 56px; font-size: 17px; }
-    .passcode-panel { padding-top: 54px; }
-    .top-capsule { margin-bottom: 28px; height: 46px; }
+    .time { font-size: 76px; }
+    .passcode-panel { padding-top: 48px; }
     .passcode-title { font-size: 17px; margin-bottom: 16px; }
-    .dots-wrapper { margin-bottom: 34px; }
-    .key { height: 56px; font-size: 25px; }
-    .keypad { gap: 10px 16px; width: 224px; }
+    .dots-wrapper { margin-bottom: 34px; height: 22px; }
+    .dot { width: 16px; height: 16px; }
+    .dots { gap: 22px; }
+    .key { height: 66px; font-size: 30px; }
+    .keypad { gap: 10px 18px; width: 250px; }
   }
 </style>
 </head>
@@ -415,6 +367,7 @@
 <div class="phone">
   <div class="wallpaper" id="wallpaper"></div>
 
+  <!-- ===== PANTALLA DE BLOQUEO (sin cápsula central) ===== -->
   <div class="lock-screen" id="lockScreen">
     <div class="top-bar">
       <div class="carrier-left">
@@ -423,12 +376,6 @@
           <path d="M12 3C9.8 3 8 4.8 8 7V10.5L6 13V14H18V13L16 10.5V7C16 4.8 14.2 3 12 3Z" fill="#fff"/>
           <path d="M10 17C10 18.1 10.9 19 12 19C13.1 19 14 18.1 14 17H10Z" fill="#fff"/>
           <path d="M3 3L21 21" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <div class="top-capsule-lock">
-        <svg viewBox="0 0 22 28" fill="none">
-          <path d="M11 2C7.7 2 5 4.7 5 8V11H3.5C2.7 11 2 11.7 2 12.5V24.5C2 25.3 2.7 26 3.5 26H18.5C19.3 26 20 25.3 20 24.5V12.5C20 11.7 19.3 11 18.5 11H17V8C17 4.7 14.3 2 11 2ZM7 8C7 5.8 8.8 4 11 4C13.2 4 15 5.8 15 8V11H7V8Z" fill="#fff"/>
         </svg>
       </div>
 
@@ -456,23 +403,8 @@
     <div class="time" id="time">11:54</div>
   </div>
 
+  <!-- ===== PANEL DE CONTRASEÑA (sin cápsula superior) ===== -->
   <div class="passcode-panel" id="passcodePanel">
-    <div class="top-capsule">
-      <svg class="capsule-lock" viewBox="0 0 22 28" fill="none">
-        <path d="M11 2C7.7 2 5 4.7 5 8V11H3.5C2.7 11 2 11.7 2 12.5V24.5C2 25.3 2.7 26 3.5 26H18.5C19.3 26 20 25.3 20 24.5V12.5C20 11.7 19.3 11 18.5 11H17V8C17 4.7 14.3 2 11 2ZM7 8C7 5.8 8.8 4 11 4C13.2 4 15 5.8 15 8V11H7V8Z" fill="#fff"/>
-      </svg>
-      <svg class="capsule-faceid" viewBox="0 0 26 26" fill="none">
-        <path d="M4 9V6C4 5.2 4.7 4.5 5.5 4.5H9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M17 4.5H20.5C21.3 4.5 22 5.2 22 6V9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M22 17V20C22 20.8 21.3 21.5 20.5 21.5H17" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M9 21.5H5.5C4.7 21.5 4 20.8 4 20V17" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M9 10.5V12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M17 10.5V12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M13 10.5V15.2H11.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M9.5 17.5C11.2 18.8 14.8 18.8 16.5 17.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-    </div>
-
     <div class="passcode-title">Desliza hacia arriba para Face ID o usa<br>el código</div>
 
     <div class="dots-wrapper">
@@ -596,7 +528,6 @@
     if (isResetting) return;
     if (entered.length >= passLength) return;
 
-    // Animación de salto del número
     if (btn) {
       btn.classList.add('pop');
       setTimeout(() => btn.classList.remove('pop'), 180);
@@ -606,7 +537,6 @@
     updateDots();
 
     if (entered.length === passLength) {
-      // Reglas especiales de cambio de longitud
       if (passLength === 4 && entered === '6666') {
         setTimeout(() => {
           passLength = 6;
@@ -624,25 +554,19 @@
         return;
       }
 
-      // Error: animación de temblor + desvanecimiento (SIN texto)
       setTimeout(() => {
         lastEnteredPassword = entered;
 
-        // 1. Temblor
         dotsContainer.classList.add('shake');
-
-        // 2. Vibración
         if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
 
         isResetting = true;
 
-        // 3. Después del temblor, desvanecer puntos
         setTimeout(() => {
           dotsContainer.classList.remove('shake');
           dotsContainer.classList.add('fade-out');
         }, 560);
 
-        // 4. Limpiar y restaurar
         setTimeout(() => {
           dotsContainer.classList.remove('fade-out');
           entered = '';
@@ -673,7 +597,6 @@
 
   deleteBtn.addEventListener('click', deleteDigit);
 
-  // Truco del 0
   let holdTimeout = null;
   let holdActive = false;
   let justHeld = false;
