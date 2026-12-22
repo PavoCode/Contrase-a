@@ -37,7 +37,7 @@
     justify-content: center;
   }
 
-  /* ===== FONDO DE PANTALLA (wallpaper iOS 18 estilo degradado) ===== */
+  /* ===== FONDO DE PANTALLA ===== */
   .wallpaper {
     position: absolute;
     inset: 0;
@@ -46,6 +46,11 @@
       radial-gradient(ellipse at 75% 60%, #2a3a5a 0%, transparent 50%),
       linear-gradient(180deg, #0a0e1a 0%, #121a2e 35%, #1a2440 65%, #0d1220 100%);
     z-index: 0;
+    transition: filter 0.3s ease;
+  }
+
+  .wallpaper.blurred {
+    filter: blur(25px) brightness(0.55);
   }
 
   .wallpaper::before {
@@ -58,7 +63,7 @@
     background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 100%);
   }
 
-  /* ===== BARRA DE ESTADO (señal, wifi, batería) ===== */
+  /* ===== BARRA DE ESTADO ===== */
   .status-bar {
     position: absolute;
     top: 0;
@@ -128,7 +133,6 @@
     pointer-events: none;
   }
 
-  /* Candado (Face ID) */
   .lock-icon {
     margin-top: 78px;
     width: 22px;
@@ -136,7 +140,6 @@
     opacity: 0.95;
   }
 
-  /* Hora */
   .time {
     margin-top: 8px;
     font-size: 96px;
@@ -147,7 +150,6 @@
     text-shadow: 0 1px 30px rgba(0,0,0,0.25);
   }
 
-  /* Fecha */
   .date {
     margin-top: 4px;
     font-size: 20px;
@@ -157,7 +159,6 @@
     text-shadow: 0 1px 10px rgba(0,0,0,0.3);
   }
 
-  /* Indicador de deslizar */
   .swipe-hint {
     position: absolute;
     bottom: 95px;
@@ -182,7 +183,7 @@
     50% { opacity: 0.85; transform: translateY(-3px); }
   }
 
-  /* ===== BARRA BLANCA INFERIOR (Home Indicator) ===== */
+  /* ===== BARRA BLANCA INFERIOR ===== */
   .home-indicator {
     position: absolute;
     bottom: 8px;
@@ -196,7 +197,7 @@
     pointer-events: none;
   }
 
-  /* ===== PANEL DE CONTRASEÑA ===== */
+  /* ===== PANEL DE CONTRASEÑA (ESTILO CAPTURA iOS 18) ===== */
   .passcode-panel {
     position: absolute;
     inset: 0;
@@ -205,10 +206,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-top: 120px;
-    background: rgba(10, 12, 20, 0.55);
-    backdrop-filter: blur(22px) saturate(1.1);
-    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    padding-top: 84px;
+    background: rgba(0, 0, 0, 0.35);
     transform: translateY(100%);
     transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.3, 1);
   }
@@ -217,34 +216,70 @@
     transform: translateY(0);
   }
 
+  /* Cápsula superior candado + faceid */
+  .top-capsule {
+    width: 190px;
+    height: 52px;
+    border-radius: 26px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    margin-bottom: 64px;
+    margin-top: 8px;
+  }
+
+  .top-capsule svg {
+    display: block;
+  }
+
+  .capsule-lock {
+    width: 20px;
+    height: 24px;
+    opacity: 0.95;
+  }
+
+  .capsule-faceid {
+    width: 26px;
+    height: 26px;
+    opacity: 0.45;
+  }
+
+  /* Mensaje superior */
   .passcode-title {
-    font-size: 17px;
+    font-size: 20px;
     font-weight: 400;
-    color: rgba(255,255,255,0.85);
-    margin-bottom: 22px;
-    letter-spacing: -0.2px;
+    color: #fff;
+    text-align: center;
+    line-height: 1.35;
+    padding: 0 34px;
+    margin-bottom: 28px;
+    letter-spacing: -0.3px;
+    text-shadow: 0 1px 12px rgba(0,0,0,0.4);
   }
 
   /* Puntos de la contraseña */
   .dots-wrapper {
     display: flex;
     justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 80px;
   }
 
   .dots {
     display: flex;
-    gap: 19px;
-    min-height: 16px;
+    gap: 26px;
+    min-height: 18px;
     align-items: center;
     justify-content: center;
   }
 
   .dot {
-    width: 13px;
-    height: 13px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    border: 1.6px solid rgba(255,255,255,0.55);
+    border: 1.8px solid rgba(255,255,255,0.85);
     background: transparent;
     transition: background 0.12s, border-color 0.12s, transform 0.12s;
   }
@@ -254,7 +289,6 @@
     border-color: #fff;
   }
 
-  /* Animación de temblor (error) */
   @keyframes shake {
     0% { transform: translateX(0); }
     12% { transform: translateX(-14px); }
@@ -274,7 +308,8 @@
   .error-msg {
     font-size: 14px;
     height: 18px;
-    margin-bottom: 16px;
+    margin-top: -60px;
+    margin-bottom: 40px;
     color: #fff;
     opacity: 0;
     transition: opacity 0.25s;
@@ -285,13 +320,13 @@
     opacity: 1;
   }
 
-  /* ===== TECLADO NUMÉRICO ===== */
+  /* ===== TECLADO NUMÉRICO (mitad inferior, estilo iOS) ===== */
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 15px 22px;
+    gap: 15px 26px;
     width: 268px;
-    margin-top: 8px;
+    margin-top: 16px;
   }
 
   .key {
@@ -332,36 +367,34 @@
     pointer-events: none;
   }
 
-  /* Botón de borrar */
-  .key.delete {
-    background: transparent;
-    font-size: 24px;
-    font-weight: 300;
-  }
-
-  .key.delete:active {
-    background: rgba(255,255,255,0.18);
-  }
-
-  /* Botón de emergencia */
-  .emergency-row {
+  /* ===== BARRA INFERIOR EMERGENCIA / ELIMINAR ===== */
+  .bottom-actions {
+    position: absolute;
+    bottom: 78px;
+    left: 0;
+    right: 0;
     display: flex;
-    justify-content: center;
-    margin-top: 18px;
-    width: 268px;
+    justify-content: space-between;
+    padding: 0 42px;
+    z-index: 6;
   }
 
-  .emergency-btn {
+  .action-btn {
     background: transparent;
     border: none;
-    color: rgba(255,255,255,0.75);
-    font-size: 15px;
-    font-weight: 500;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 400;
     font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
     letter-spacing: -0.2px;
     cursor: pointer;
-    padding: 8px 16px;
+    padding: 8px 6px;
     -webkit-tap-highlight-color: transparent;
+    opacity: 0.95;
+  }
+
+  .action-btn:active {
+    opacity: 0.5;
   }
 
   /* ===== CONTRASEÑA REVELADA (truco) ===== */
@@ -370,7 +403,7 @@
     top: 18%;
     left: 50%;
     transform: translateX(-50%) scale(0.85);
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.9);
     color: #0f0;
     font-family: 'Courier New', monospace;
     font-size: 34px;
@@ -391,34 +424,31 @@
     transform: translateX(-50%) scale(1);
   }
 
-  /* Ajustes para pantallas más pequeñas */
   @media (max-height: 780px) {
     .time { font-size: 78px; }
-    .lock-icon { margin-top: 68px; }
-    .passcode-panel { padding-top: 96px; }
+    .passcode-panel { padding-top: 68px; }
+    .top-capsule { margin-bottom: 44px; }
+    .passcode-title { font-size: 18px; margin-bottom: 20px; }
+    .dots-wrapper { margin-bottom: 56px; }
     .key { height: 66px; font-size: 29px; }
-    .keypad { gap: 12px 18px; width: 248px; }
-    .dots { gap: 16px; }
-    .dots-wrapper { margin-bottom: 6px; }
-    .error-msg { margin-bottom: 12px; }
+    .keypad { gap: 12px 20px; width: 248px; }
   }
 
   @media (max-height: 680px) {
     .time { font-size: 66px; }
-    .lock-icon { margin-top: 56px; }
-    .passcode-panel { padding-top: 78px; }
+    .passcode-panel { padding-top: 56px; }
+    .top-capsule { margin-bottom: 32px; height: 46px; }
+    .passcode-title { font-size: 17px; margin-bottom: 16px; }
+    .dots-wrapper { margin-bottom: 38px; }
     .key { height: 58px; font-size: 26px; }
     .keypad { gap: 10px 16px; width: 228px; }
-    .dots { gap: 14px; }
-    .dot { width: 12px; height: 12px; }
-    .emergency-row { margin-top: 12px; width: 228px; }
   }
 </style>
 </head>
 <body>
 
 <div class="phone">
-  <div class="wallpaper"></div>
+  <div class="wallpaper" id="wallpaper"></div>
 
   <!-- Barra de estado -->
   <div class="status-bar">
@@ -426,20 +456,17 @@
       <span id="statusTime">9:41</span>
     </div>
     <div class="status-right">
-      <!-- Señal -->
       <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
         <rect x="0" y="8" width="3" height="4" rx="0.8" fill="#fff"/>
         <rect x="5" y="6" width="3" height="6" rx="0.8" fill="#fff"/>
         <rect x="10" y="3.5" width="3" height="8.5" rx="0.8" fill="#fff"/>
         <rect x="15" y="1" width="3" height="11" rx="0.8" fill="#fff" opacity="0.45"/>
       </svg>
-      <!-- Wifi -->
       <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
         <path d="M8.5 11.2L6.1 8.6C7.4 7.4 9.6 7.4 10.9 8.6L8.5 11.2Z" fill="#fff"/>
         <path d="M4.3 6.6C6.7 4.3 10.3 4.3 12.7 6.6L11.4 8C9.8 6.5 7.2 6.5 5.6 8L4.3 6.6Z" fill="#fff"/>
         <path d="M1.7 3.9C5.5 0.3 11.5 0.3 15.3 3.9L14 5.3C10.9 2.4 6.1 2.4 3 5.3L1.7 3.9Z" fill="#fff"/>
       </svg>
-      <!-- Batería -->
       <svg width="27" height="13" viewBox="0 0 27 13" fill="none">
         <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="#fff" stroke-opacity="0.55"/>
         <rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/>
@@ -453,7 +480,6 @@
 
   <!-- Pantalla de bloqueo -->
   <div class="lock-screen" id="lockScreen">
-    <!-- Candado Face ID -->
     <svg class="lock-icon" viewBox="0 0 22 28" fill="none">
       <path d="M11 2C7.7 2 5 4.7 5 8V11H3.5C2.7 11 2 11.7 2 12.5V24.5C2 25.3 2.7 26 3.5 26H18.5C19.3 26 20 25.3 20 24.5V12.5C20 11.7 19.3 11 18.5 11H17V8C17 4.7 14.3 2 11 2ZM7 8C7 5.8 8.8 4 11 4C13.2 4 15 5.8 15 8V11H7V8Z" fill="#fff"/>
     </svg>
@@ -464,9 +490,28 @@
 
   <div class="swipe-hint" id="swipeHint">Desliza hacia arriba para abrir</div>
 
-  <!-- Panel de contraseña -->
+  <!-- Panel de contraseña estilo captura -->
   <div class="passcode-panel" id="passcodePanel">
-    <div class="passcode-title">Introduce el código</div>
+    <!-- Cápsula superior con candado y faceid -->
+    <div class="top-capsule">
+      <svg class="capsule-lock" viewBox="0 0 22 28" fill="none">
+        <path d="M11 2C7.7 2 5 4.7 5 8V11H3.5C2.7 11 2 11.7 2 12.5V24.5C2 25.3 2.7 26 3.5 26H18.5C19.3 26 20 25.3 20 24.5V12.5C20 11.7 19.3 11 18.5 11H17V8C17 4.7 14.3 2 11 2ZM7 8C7 5.8 8.8 4 11 4C13.2 4 15 5.8 15 8V11H7V8Z" fill="#fff"/>
+      </svg>
+
+      <svg class="capsule-faceid" viewBox="0 0 26 26" fill="none">
+        <path d="M4 9V6C4 5.2 4.7 4.5 5.5 4.5H9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M17 4.5H20.5C21.3 4.5 22 5.2 22 6V9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M22 17V20C22 20.8 21.3 21.5 20.5 21.5H17" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M9 21.5H5.5C4.7 21.5 4 20.8 4 20V17" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M9 10.5V12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M17 10.5V12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M13 10.5V15.2H11.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9.5 17.5C11.2 18.8 14.8 18.8 16.5 17.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Mensaje superior exacto -->
+    <div class="passcode-title">Desliza hacia arriba para Face ID o usa<br>el código</div>
 
     <div class="dots-wrapper">
       <div class="dots" id="dots"></div>
@@ -474,6 +519,7 @@
 
     <div class="error-msg" id="errorMsg">Código incorrecto. Inténtalo de nuevo.</div>
 
+    <!-- Teclado numérico -->
     <div class="keypad" id="keypad">
       <button class="key" data-num="1">1</button>
       <button class="key" data-num="2">2<span class="sub">ABC</span></button>
@@ -486,11 +532,13 @@
       <button class="key" data-num="9">9<span class="sub">WXYZ</span></button>
       <button class="key empty"></button>
       <button class="key" data-num="0">0</button>
-      <button class="key delete" id="deleteBtn">⌫</button>
+      <button class="key empty"></button>
     </div>
 
-    <div class="emergency-row">
-      <button class="emergency-btn">Emergencia</button>
+    <!-- Emergencia / Eliminar abajo -->
+    <div class="bottom-actions">
+      <button class="action-btn">Emergencia</button>
+      <button class="action-btn" id="deleteBtn">Eliminar</button>
     </div>
   </div>
 
@@ -513,22 +561,21 @@
   const timeEl = document.getElementById('time');
   const dateEl = document.getElementById('date');
   const statusTime = document.getElementById('statusTime');
+  const wallpaper = document.getElementById('wallpaper');
 
   const MIN_LEN_4 = 4;
   const MIN_LEN_6 = 6;
-  let passLength = 4; // empieza en 4
+  let passLength = 4;
   let entered = '';
   let lastEnteredPassword = '';
   let isResetting = false;
 
-  // --- Reloj y fecha ---
   function updateClock() {
     const now = new Date();
     const h = now.getHours();
     const m = String(now.getMinutes()).padStart(2, '0');
     const h12 = h % 12 || 12;
     const ampm = h >= 12 ? 'PM' : 'AM';
-    // Formato iPhone: 9:41 (sin AM/PM en lock screen grande, pero status bar sí)
     timeEl.textContent = h12 + ':' + m;
     statusTime.textContent = h12 + ':' + m + ' ' + ampm;
 
@@ -540,7 +587,6 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  // --- Generar puntos según longitud ---
   function renderDots() {
     dotsContainer.innerHTML = '';
     for (let i = 0; i < passLength; i++) {
@@ -559,7 +605,6 @@
     });
   }
 
-  // --- Deslizar hacia arriba ---
   let touchStartY = 0;
   let touchStartTime = 0;
   const phone = document.querySelector('.phone');
@@ -580,7 +625,6 @@
     }
   }, { passive: true });
 
-  // Mouse para escritorio
   let mouseStartY = 0;
   phone.addEventListener('mousedown', (e) => {
     if (passcodePanel.classList.contains('open')) return;
@@ -595,12 +639,12 @@
     lockScreen.classList.add('hidden');
     swipeHint.classList.add('hidden');
     passcodePanel.classList.add('open');
+    wallpaper.classList.add('blurred');
     entered = '';
     updateDots();
     errorMsg.classList.remove('show');
   }
 
-  // --- Lógica de contraseña ---
   function addDigit(d) {
     if (isResetting) return;
     if (entered.length >= passLength) return;
@@ -608,11 +652,8 @@
     updateDots();
     errorMsg.classList.remove('show');
 
-    // Comprobar si se completó la longitud actual
     if (entered.length === passLength) {
-      // Verificar reglas especiales de cambio de longitud
       if (passLength === 4 && entered === '6666') {
-        // Cambiar a 6 dígitos
         setTimeout(() => {
           passLength = 6;
           entered = '';
@@ -622,7 +663,6 @@
         return;
       }
       if (passLength === 6 && entered === '444444') {
-        // Cambiar a 4 dígitos
         setTimeout(() => {
           passLength = 4;
           entered = '';
@@ -632,10 +672,8 @@
         return;
       }
 
-      // Si no es regla especial, evaluar como error
       setTimeout(() => {
         lastEnteredPassword = entered;
-        // Animación de temblor
         dotsContainer.classList.add('shake');
         errorMsg.classList.add('show');
         if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
@@ -660,12 +698,10 @@
     }
   }
 
-  // --- Teclado ---
-  // Eliminamos listeners previos clonando
   const newKeypad = keypad.cloneNode(true);
   keypad.parentNode.replaceChild(newKeypad, keypad);
   const zeroBtn = newKeypad.querySelector('[data-num="0"]');
-  const deleteBtn = newKeypad.querySelector('#deleteBtn');
+  const deleteBtn = document.getElementById('deleteBtn');
 
   newKeypad.querySelectorAll('.key[data-num]').forEach(btn => {
     if (btn.dataset.num === '0') return;
@@ -674,7 +710,6 @@
 
   deleteBtn.addEventListener('click', deleteDigit);
 
-  // --- Lógica especial del 0 (hold para revelar) ---
   let holdTimeout = null;
   let holdActive = false;
   let justHeld = false;
@@ -728,7 +763,6 @@
 
   zeroBtn.addEventListener('click', (e) => e.preventDefault());
 
-  // --- Inicializar ---
   renderDots();
 
 })();
