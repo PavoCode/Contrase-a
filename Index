@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Desbloqueo</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  }
+
+  .phone {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== FONDO DE PANTALLA (wallpaper iOS 18 estilo degradado) ===== */
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, #3a4a6b 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 60%, #2a3a5a 0%, transparent 50%),
+      linear-gradient(180deg, #0a0e1a 0%, #121a2e 35%, #1a2440 65%, #0d1220 100%);
+    z-index: 0;
+  }
+
+  .wallpaper::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* ===== BARRA DE ESTADO (señal, wifi, batería) ===== */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 8px 28px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-right svg {
+    display: block;
+  }
+
+  /* ===== DYNAMIC ISLAND ===== */
+  .dynamic-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 126px;
+    height: 37px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 11;
+  }
+
+  /* ===== PANTALLA DE BLOQUEO ===== */
+  .lock-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .lock-screen.hidden {
+    opacity: 0;
+    transform: scale(1.06);
+    pointer-events: none;
+  }
+
+  /* Candado (Face ID) */
+  .lock-icon {
+    margin-top: 78px;
+    width: 22px;
+    height: 28px;
+    opacity: 0.95;
+  }
+
+  /* Hora */
+  .time {
+    margin-top: 8px;
+    font-size: 96px;
+    font-weight: 200;
+    letter-spacing: -3px;
+    line-height: 1;
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    text-shadow: 0 1px 30px rgba(0,0,0,0.25);
+  }
+
+  /* Fecha */
+  .date {
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    opacity: 0.92;
+    text-shadow: 0 1px 10px rgba(0,0,0,0.3);
+  }
+
+  /* Indicador de deslizar */
+  .swipe-hint {
+    position: absolute;
+    bottom: 95px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.72);
+    animation: pulse 2.2s ease-in-out infinite;
+    transition: opacity 0.3s ease;
+    z-index: 3;
+  }
+
+  .swipe-hint.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.45; transform: translateY(0); }
+    50% { opacity: 0.85; transform: translateY(-3px); }
+  }
+
+  /* ===== BARRA BLANCA INFERIOR (Home Indicator) ===== */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.85);
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  /* ===== PANEL DE CONTRASEÑA ===== */
+  .passcode-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 120px;
+    background: rgba(10, 12, 20, 0.55);
+    backdrop-filter: blur(22px) saturate(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    transform: translateY(100%);
+    transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+
+  .passcode-panel.open {
+    transform: translateY(0);
+  }
+
+  .passcode-title {
+    font-size: 17px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 22px;
+    letter-spacing: -0.2px;
+  }
+
+  /* Puntos de la contraseña */
+  .dots-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .dots {
+    display: flex;
+    gap: 19px;
+    min-height: 16px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.6px solid rgba(255,255,255,0.55);
+    background: transparent;
+    transition: background 0.12s, border-color 0.12s, transform 0.12s;
+  }
+
+  .dot.filled {
+    background: #fff;
+    border-color: #fff;
+  }
+
+  /* Animación de temblor (error) */
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    12% { transform: translateX(-14px); }
+    24% { transform: translateX(12px); }
+    36% { transform: translateX(-10px); }
+    48% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    72% { transform: translateX(4px); }
+    84% { transform: translateX(-2px); }
+    100% { transform: translateX(0); }
+  }
+
+  .dots.shake {
+    animation: shake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  .error-msg {
+    font-size: 14px;
+    height: 18px;
+    margin-bottom: 16px;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.25s;
+    font-weight: 500;
+  }
+
+  .error-msg.show {
+    opacity: 1;
+  }
+
+  /* ===== TECLADO NUMÉRICO ===== */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px 22px;
+    width: 268px;
+    margin-top: 8px;
+  }
+
+  .key {
+    height: 74px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.14);
+    border: none;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 300;
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s;
+    position: relative;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1;
+  }
+
+  .key:active {
+    background: rgba(255,255,255,0.35);
+  }
+
+  .key .sub {
+    font-size: 9px;
+    letter-spacing: 2.2px;
+    opacity: 0.55;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .key.empty {
+    background: transparent;
+    pointer-events: none;
+  }
+
+  /* Botón de borrar */
+  .key.delete {
+    background: transparent;
+    font-size: 24px;
+    font-weight: 300;
+  }
+
+  .key.delete:active {
+    background: rgba(255,255,255,0.18);
+  }
+
+  /* Botón de emergencia */
+  .emergency-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+    width: 268px;
+  }
+
+  .emergency-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.75);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    letter-spacing: -0.2px;
+    cursor: pointer;
+    padding: 8px 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ===== CONTRASEÑA REVELADA (truco) ===== */
+  .revealed-pass {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.85);
+    background: rgba(0, 0, 0, 0.88);
+    color: #0f0;
+    font-family: 'Courier New', monospace;
+    font-size: 34px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    padding: 12px 26px;
+    border-radius: 12px;
+    border: 2px solid #0f0;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    text-shadow: 0 0 10px #0f0;
+  }
+
+  .revealed-pass.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  /* Ajustes para pantallas más pequeñas */
+  @media (max-height: 780px) {
+    .time { font-size: 78px; }
+    .lock-icon { margin-top: 68px; }
+    .passcode-panel { padding-top: 96px; }
+    .key { height: 66px; font-size: 29px; }
+    .keypad { gap: 12px 18px; width: 248px; }
+    .dots { gap: 16px; }
+    .dots-wrapper { margin-bottom: 6px; }
+    .error-msg { margin-bottom: 12px; }
+  }
+
+  @media (max-height: 680px) {
+    .time { font-size: 66px; }
+    .lock-icon { margin-top: 56px; }
+    .passcode-panel { padding-top: 78px; }
+    .key { height: 58px; font-size: 26px; }
+    .keypad { gap: 10px 16px; width: 228px; }
+    .dots { gap: 14px; }
+    .dot { width: 12px; height: 12px; }
+    .emergency-row { margin-top: 12px; width: 228px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="wallpaper"></div>
+
+  <!-- Barra de estado -->
+  <div class="status-bar">
+    <div class="status-left">
+      <span id="statusTime">9:41</span>
+    </div>
+    <div class="status-right">
+      <!-- Señal -->
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
+        <rect x="0" y="8" width="3" height="4" rx="0.8" fill="#fff"/>
+        <rect x="5" y="6" width="3" height="6" rx="0.8" fill="#fff"/>
+        <rect x="10" y="3.5" width="3" height="8.5" rx="0.8" fill="#fff"/>
+        <rect x="15" y="1" width="3" height="11" rx="0.8" fill="#fff" opacity="0.45"/>
+      </svg>
+      <!-- Wifi -->
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+        <path d="M8.5 11.2L6.1 8.6C7.4 7.4 9.6 7.4 10.9 8.6L8.5 11.2Z" fill="#fff"/>
+        <path d="M4.3 6.6C6.7 4.3 10.3 4.3 12.7 6.6L11.4 8C9.8 6.5 7.2 6.5 5.6 8L4.3 6.6Z" fill="#fff"/>
+        <path d="M1.7 3.9C5.5 0.3 11.5 0.3 15.3 3.9L14 5.3C10.9 2.4 6.1 2.4 3 5.3L1.7 3.9Z" fill="#fff"/>
+      </svg>
+      <!-- Batería -->
+      <svg width="27" height="13" viewBox="0 0 27 13" fill="none">
+        <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="#fff" stroke-opacity="0.55"/>
+        <rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/>
+        <path d="M25 4.5V8.5C25.8 8.2 26.3 7.4 26.3 6.5C26.3 5.6 25.8 4.8 25 4.5Z" fill="#fff" fill-opacity="0.55"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+
+  <!-- Pantalla de bloqueo -->
+  <div class="lock-screen" id="lockScreen">
+    <!-- Candado Face ID -->
+    <svg class="lock-icon" viewBox="0 0 22 28" fill="none">
+      <path d="M11 2C7.7 2 5 4.7 5 8V11H3.5C2.7 11 2 11.7 2 12.5V24.5C2 25.3 2.7 26 3.5 26H18.5C19.3 26 20 25.3 20 24.5V12.5C20 11.7 19.3 11 18.5 11H17V8C17 4.7 14.3 2 11 2ZM7 8C7 5.8 8.8 4 11 4C13.2 4 15 5.8 15 8V11H7V8Z" fill="#fff"/>
+    </svg>
+
+    <div class="time" id="time">9:41</div>
+    <div class="date" id="date">Cargando...</div>
+  </div>
+
+  <div class="swipe-hint" id="swipeHint">Desliza hacia arriba para abrir</div>
+
+  <!-- Panel de contraseña -->
+  <div class="passcode-panel" id="passcodePanel">
+    <div class="passcode-title">Introduce el código</div>
+
+    <div class="dots-wrapper">
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="error-msg" id="errorMsg">Código incorrecto. Inténtalo de nuevo.</div>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2<span class="sub">ABC</span></button>
+      <button class="key" data-num="3">3<span class="sub">DEF</span></button>
+      <button class="key" data-num="4">4<span class="sub">GHI</span></button>
+      <button class="key" data-num="5">5<span class="sub">JKL</span></button>
+      <button class="key" data-num="6">6<span class="sub">MNO</span></button>
+      <button class="key" data-num="7">7<span class="sub">PQRS</span></button>
+      <button class="key" data-num="8">8<span class="sub">TUV</span></button>
+      <button class="key" data-num="9">9<span class="sub">WXYZ</span></button>
+      <button class="key empty"></button>
+      <button class="key" data-num="0">0</button>
+      <button class="key delete" id="deleteBtn">⌫</button>
+    </div>
+
+    <div class="emergency-row">
+      <button class="emergency-btn">Emergencia</button>
+    </div>
+  </div>
+
+  <!-- Contraseña revelada (truco) -->
+  <div class="revealed-pass" id="revealedPass"></div>
+
+  <!-- Barra blanca inferior -->
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+(function() {
+  const lockScreen = document.getElementById('lockScreen');
+  const swipeHint = document.getElementById('swipeHint');
+  const passcodePanel = document.getElementById('passcodePanel');
+  const dotsContainer = document.getElementById('dots');
+  const errorMsg = document.getElementById('errorMsg');
+  const keypad = document.getElementById('keypad');
+  const revealedPass = document.getElementById('revealedPass');
+  const timeEl = document.getElementById('time');
+  const dateEl = document.getElementById('date');
+  const statusTime = document.getElementById('statusTime');
+
+  const MIN_LEN_4 = 4;
+  const MIN_LEN_6 = 6;
+  let passLength = 4; // empieza en 4
+  let entered = '';
+  let lastEnteredPassword = '';
+  let isResetting = false;
+
+  // --- Reloj y fecha ---
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const h12 = h % 12 || 12;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    // Formato iPhone: 9:41 (sin AM/PM en lock screen grande, pero status bar sí)
+    timeEl.textContent = h12 + ':' + m;
+    statusTime.textContent = h12 + ':' + m + ' ' + ampm;
+
+    const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+                    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    dateEl.textContent = days[now.getDay()] + ', ' + now.getDate() + ' de ' + months[now.getMonth()];
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // --- Generar puntos según longitud ---
+  function renderDots() {
+    dotsContainer.innerHTML = '';
+    for (let i = 0; i < passLength; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      dotsContainer.appendChild(d);
+    }
+    updateDots();
+  }
+
+  function updateDots() {
+    const dots = dotsContainer.querySelectorAll('.dot');
+    dots.forEach((dot, i) => {
+      if (i < entered.length) dot.classList.add('filled');
+      else dot.classList.remove('filled');
+    });
+  }
+
+  // --- Deslizar hacia arriba ---
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  const phone = document.querySelector('.phone');
+
+  phone.addEventListener('touchstart', (e) => {
+    if (passcodePanel.classList.contains('open')) return;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  phone.addEventListener('touchend', (e) => {
+    if (passcodePanel.classList.contains('open')) return;
+    const endY = e.changedTouches[0].clientY;
+    const deltaY = touchStartY - endY;
+    const deltaTime = Date.now() - touchStartTime;
+    if (deltaY > 45 && deltaTime < 700) {
+      openPasscode();
+    }
+  }, { passive: true });
+
+  // Mouse para escritorio
+  let mouseStartY = 0;
+  phone.addEventListener('mousedown', (e) => {
+    if (passcodePanel.classList.contains('open')) return;
+    mouseStartY = e.clientY;
+  });
+  phone.addEventListener('mouseup', (e) => {
+    if (passcodePanel.classList.contains('open')) return;
+    if (mouseStartY - e.clientY > 45) openPasscode();
+  });
+
+  function openPasscode() {
+    lockScreen.classList.add('hidden');
+    swipeHint.classList.add('hidden');
+    passcodePanel.classList.add('open');
+    entered = '';
+    updateDots();
+    errorMsg.classList.remove('show');
+  }
+
+  // --- Lógica de contraseña ---
+  function addDigit(d) {
+    if (isResetting) return;
+    if (entered.length >= passLength) return;
+    entered += d;
+    updateDots();
+    errorMsg.classList.remove('show');
+
+    // Comprobar si se completó la longitud actual
+    if (entered.length === passLength) {
+      // Verificar reglas especiales de cambio de longitud
+      if (passLength === 4 && entered === '6666') {
+        // Cambiar a 6 dígitos
+        setTimeout(() => {
+          passLength = 6;
+          entered = '';
+          renderDots();
+          errorMsg.classList.remove('show');
+        }, 150);
+        return;
+      }
+      if (passLength === 6 && entered === '444444') {
+        // Cambiar a 4 dígitos
+        setTimeout(() => {
+          passLength = 4;
+          entered = '';
+          renderDots();
+          errorMsg.classList.remove('show');
+        }, 150);
+        return;
+      }
+
+      // Si no es regla especial, evaluar como error
+      setTimeout(() => {
+        lastEnteredPassword = entered;
+        // Animación de temblor
+        dotsContainer.classList.add('shake');
+        errorMsg.classList.add('show');
+        if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+
+        isResetting = true;
+        setTimeout(() => {
+          dotsContainer.classList.remove('shake');
+          entered = '';
+          updateDots();
+          errorMsg.classList.remove('show');
+          isResetting = false;
+        }, 900);
+      }, 160);
+    }
+  }
+
+  function deleteDigit() {
+    if (isResetting) return;
+    if (entered.length > 0) {
+      entered = entered.slice(0, -1);
+      updateDots();
+    }
+  }
+
+  // --- Teclado ---
+  // Eliminamos listeners previos clonando
+  const newKeypad = keypad.cloneNode(true);
+  keypad.parentNode.replaceChild(newKeypad, keypad);
+  const zeroBtn = newKeypad.querySelector('[data-num="0"]');
+  const deleteBtn = newKeypad.querySelector('#deleteBtn');
+
+  newKeypad.querySelectorAll('.key[data-num]').forEach(btn => {
+    if (btn.dataset.num === '0') return;
+    btn.addEventListener('click', () => addDigit(btn.dataset.num));
+  });
+
+  deleteBtn.addEventListener('click', deleteDigit);
+
+  // --- Lógica especial del 0 (hold para revelar) ---
+  let holdTimeout = null;
+  let holdActive = false;
+  let justHeld = false;
+
+  function zeroStart(e) {
+    e.preventDefault();
+    holdActive = true;
+    justHeld = false;
+    holdTimeout = setTimeout(() => {
+      justHeld = true;
+      if (lastEnteredPassword) {
+        revealedPass.textContent = lastEnteredPassword;
+        revealedPass.classList.add('show');
+      }
+    }, 1000);
+  }
+
+  function zeroEnd(e) {
+    if (holdTimeout) {
+      clearTimeout(holdTimeout);
+      holdTimeout = null;
+    }
+    if (justHeld) {
+      revealedPass.classList.remove('show');
+    } else {
+      addDigit('0');
+    }
+    holdActive = false;
+    setTimeout(() => { justHeld = false; }, 60);
+  }
+
+  zeroBtn.addEventListener('touchstart', zeroStart, { passive: false });
+  zeroBtn.addEventListener('touchend', zeroEnd, { passive: false });
+  zeroBtn.addEventListener('touchcancel', () => {
+    if (holdTimeout) clearTimeout(holdTimeout);
+    revealedPass.classList.remove('show');
+    holdActive = false;
+    justHeld = false;
+  });
+
+  zeroBtn.addEventListener('mousedown', zeroStart);
+  zeroBtn.addEventListener('mouseup', zeroEnd);
+  zeroBtn.addEventListener('mouseleave', () => {
+    if (holdActive) {
+      if (holdTimeout) clearTimeout(holdTimeout);
+      revealedPass.classList.remove('show');
+      holdActive = false;
+      justHeld = false;
+    }
+  });
+
+  zeroBtn.addEventListener('click', (e) => e.preventDefault());
+
+  // --- Inicializar ---
+  renderDots();
+
+})();
+</script>
+</body>
+</html>
