@@ -31,8 +31,23 @@
     position: relative;
     overflow: hidden;
     background: #000;
-    /* Baja toda la interfaz un poco (aprox 6% de la altura de pantalla) */
     padding-top: 6vh;
+  }
+
+  /* ===== PANTALLA NEGRA INICIAL (APAGADO) ===== */
+  .screen-off {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: #000;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.45s ease;
+  }
+
+  .screen-off.awake {
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* ===== FONDO DE PANTALLA ===== */
@@ -57,7 +72,7 @@
   /* ===== PANTALLA DE BLOQUEO ===== */
   .lock-screen {
     position: absolute;
-    top: 6vh;      /* compensa el padding para que respire bien abajo */
+    top: 6vh;
     left: 0;
     right: 0;
     bottom: 0;
@@ -75,7 +90,6 @@
     transform: translateY(-30px) scale(1.03);
   }
 
-  /* Fecha y hora estilo iOS 18 */
   .date {
     margin-top: 68px;
     font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'Helvetica Neue', sans-serif;
@@ -127,7 +141,6 @@
     text-shadow: 0 1px 12px rgba(0,0,0,0.4);
   }
 
-  /* Puntos grandes */
   .dots-wrapper {
     display: flex;
     justify-content: center;
@@ -158,7 +171,6 @@
     border-color: #fff;
   }
 
-  /* Animación de error real de iOS */
   @keyframes iosShake {
     0%   { transform: translateX(0); }
     10%  { transform: translateX(-18px); }
@@ -182,7 +194,7 @@
     opacity: 0.3;
   }
 
-  /* ===== TECLADO NUMÉRICO GRANDE ===== */
+  /* ===== TECLADO NUMÉRICO ===== */
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -302,6 +314,22 @@
     transform: translateX(-50%) scale(1);
   }
 
+  /* ===== PANTALLA DE DESBLOQUEO SIMULADO ===== */
+  .unlocked-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .unlocked-screen.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   @media (max-height: 780px) {
     .phone { padding-top: 5vh; }
     .lock-screen { top: 5vh; }
@@ -335,16 +363,14 @@
 </head>
 <body>
 
-<div class="phone">
+<div class="phone" id="phone">
   <div class="wallpaper" id="wallpaper"></div>
 
-  <!-- ===== PANTALLA DE BLOQUEO (solo fecha y hora) ===== -->
   <div class="lock-screen" id="lockScreen">
     <div class="date" id="date">Lunes, 21 de diciembre</div>
     <div class="time" id="time">11:54</div>
   </div>
 
-  <!-- ===== PANEL DE CONTRASEÑA ===== -->
   <div class="passcode-panel" id="passcodePanel">
     <div class="passcode-title">Desliza hacia arriba para Face ID o usa<br>el código</div>
 
@@ -374,10 +400,18 @@
   </div>
 
   <div class="revealed-pass" id="revealedPass"></div>
+
+  <div class="unlocked-screen" id="unlockedScreen"></div>
+
+  <!-- Pantalla negra inicial -->
+  <div class="screen-off" id="screenOff"></div>
 </div>
 
 <script>
 (function() {
+  const CORRECT_PASSWORD = "3001";
+
+  const phone = document.getElementById('phone');
   const lockScreen = document.getElementById('lockScreen');
   const passcodePanel = document.getElementById('passcodePanel');
   const dotsContainer = document.getElementById('dots');
@@ -386,12 +420,29 @@
   const wallpaper = document.getElementById('wallpaper');
   const timeEl = document.getElementById('time');
   const dateEl = document.getElementById('date');
+  const unlockedScreen = document.getElementById('unlockedScreen');
+  const screenOff = document.getElementById('screenOff');
 
   let passLength = 4;
   let entered = '';
   let lastEnteredPassword = '';
   let isResetting = false;
+  let isUnlocked = false;
+  let isAwake = false;
 
+  // --- Despertar con un toque ---
+  function wakeUp(e) {
+    if (isAwake) return;
+    e.preventDefault();
+    isAwake = true;
+    screenOff.classList.add('awake');
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+
+  screenOff.addEventListener('touchstart', wakeUp, { passive: false });
+  screenOff.addEventListener('mousedown', wakeUp);
+
+  // --- Reloj y fecha ---
   function updateClock() {
     const now = new Date();
     const h = now.getHours();
@@ -425,18 +476,18 @@
     });
   }
 
+  // --- Deslizar hacia arriba ---
   let touchStartY = 0;
   let touchStartTime = 0;
-  const phone = document.querySelector('.phone');
 
   phone.addEventListener('touchstart', (e) => {
-    if (passcodePanel.classList.contains('open')) return;
+    if (!isAwake || passcodePanel.classList.contains('open') || isUnlocked) return;
     touchStartY = e.touches[0].clientY;
     touchStartTime = Date.now();
   }, { passive: true });
 
   phone.addEventListener('touchend', (e) => {
-    if (passcodePanel.classList.contains('open')) return;
+    if (!isAwake || passcodePanel.classList.contains('open') || isUnlocked) return;
     const endY = e.changedTouches[0].clientY;
     const deltaY = touchStartY - endY;
     const deltaTime = Date.now() - touchStartTime;
@@ -447,11 +498,11 @@
 
   let mouseStartY = 0;
   phone.addEventListener('mousedown', (e) => {
-    if (passcodePanel.classList.contains('open')) return;
+    if (!isAwake || passcodePanel.classList.contains('open') || isUnlocked) return;
     mouseStartY = e.clientY;
   });
   phone.addEventListener('mouseup', (e) => {
-    if (passcodePanel.classList.contains('open')) return;
+    if (!isAwake || passcodePanel.classList.contains('open') || isUnlocked) return;
     if (mouseStartY - e.clientY > 45) openPasscode();
   });
 
@@ -463,8 +514,35 @@
     updateDots();
   }
 
+  // --- Desbloqueo correcto (3001) ---
+  function unlockSuccess() {
+    isUnlocked = true;
+
+    if (navigator.vibrate) navigator.vibrate(30);
+
+    passcodePanel.style.transition = 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease';
+    passcodePanel.style.transform = 'translateY(100%)';
+    passcodePanel.style.opacity = '0';
+
+    wallpaper.classList.remove('blurred');
+    wallpaper.style.filter = 'brightness(1.1)';
+
+    setTimeout(() => {
+      unlockedScreen.classList.add('show');
+
+      setTimeout(() => {
+        window.close();
+        setTimeout(() => {
+          try {
+            window.location.href = 'about:blank';
+          } catch (err) {}
+        }, 200);
+      }, 250);
+    }, 300);
+  }
+
   function addDigit(d, btn) {
-    if (isResetting) return;
+    if (!isAwake || isResetting || isUnlocked) return;
     if (entered.length >= passLength) return;
 
     if (btn) {
@@ -494,8 +572,12 @@
       }
 
       setTimeout(() => {
-        lastEnteredPassword = entered;
+        if (entered === CORRECT_PASSWORD) {
+          unlockSuccess();
+          return;
+        }
 
+        lastEnteredPassword = entered;
         dotsContainer.classList.add('shake');
         if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
 
@@ -517,7 +599,7 @@
   }
 
   function deleteDigit() {
-    if (isResetting) return;
+    if (!isAwake || isResetting || isUnlocked) return;
     if (entered.length > 0) {
       entered = entered.slice(0, -1);
       updateDots();
@@ -536,11 +618,13 @@
 
   deleteBtn.addEventListener('click', deleteDigit);
 
+  // --- Truco del 0 ---
   let holdTimeout = null;
   let holdActive = false;
   let justHeld = false;
 
   function zeroStart(e) {
+    if (!isAwake || isUnlocked) return;
     e.preventDefault();
     holdActive = true;
     justHeld = false;
@@ -554,6 +638,7 @@
   }
 
   function zeroEnd(e) {
+    if (!isAwake || isUnlocked) return;
     if (holdTimeout) {
       clearTimeout(holdTimeout);
       holdTimeout = null;
