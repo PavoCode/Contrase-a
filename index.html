@@ -22,7 +22,7 @@
     height: 100%;
     overflow: hidden;
     background: #000;
-    font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "Helvetica Neue", sans-serif;
   }
 
   .phone {
@@ -34,7 +34,7 @@
     padding-top: 6vh;
   }
 
-  /* ===== PANTALLA NEGRA INICIAL (APAGADO) ===== */
+  /* ===== PANTALLA NEGRA INICIAL ===== */
   .screen-off {
     position: absolute;
     inset: 0;
@@ -57,16 +57,17 @@
     z-index: 0;
     background-color: #000;
     background-image:
-      linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 25%, rgba(0,0,0,0.1) 75%, rgba(0,0,0,0.8) 100%),
-      url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop');
+      linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.06) 26%, rgba(0,0,0,0.06) 74%, rgba(0,0,0,0.78) 100%),
+      url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=90&w=1800&auto=format&fit=crop');
     background-size: cover;
     background-position: center;
+    transform: scale(1.015);
     transition: filter 0.35s ease, transform 0.35s ease;
   }
 
   .wallpaper.blurred {
-    filter: blur(30px) brightness(0.4);
-    transform: scale(1.08);
+    filter: blur(28px) brightness(0.48) saturate(0.85);
+    transform: scale(1.09);
   }
 
   /* ===== PANTALLA DE BLOQUEO ===== */
@@ -92,22 +93,49 @@
 
   .date {
     margin-top: 68px;
-    font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'Helvetica Neue', sans-serif;
     font-size: 22px;
     font-weight: 600;
-    letter-spacing: -0.2px;
-    text-shadow: 0 1px 8px rgba(0,0,0,0.35);
+    letter-spacing: -0.45px;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.25);
   }
 
   .time {
-    margin-top: 4px;
-    font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    margin-top: 2px;
     font-size: 112px;
     font-weight: 700;
-    letter-spacing: -5px;
+    letter-spacing: -5.5px;
     line-height: 1.02;
-    text-shadow: 0 2px 16px rgba(0,0,0,0.35);
+    text-shadow: 0 2px 18px rgba(0,0,0,0.22);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== BOTÓN CÁMARA (ABAJO A LA DERECHA) ===== */
+  .lock-shortcuts {
+    position: absolute;
+    bottom: 48px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 44px;
+  }
+
+  .shortcut {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(58, 58, 60, 0.72);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .shortcut svg {
+    display: block;
+    width: 25px;
+    height: 25px;
   }
 
   /* ===== PANEL DE CONTRASEÑA ===== */
@@ -120,7 +148,9 @@
     align-items: center;
     justify-content: flex-start;
     padding-top: calc(6vh + 64px);
-    background: rgba(0, 0, 0, 0.32);
+    background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(32px) saturate(135%);
+    -webkit-backdrop-filter: blur(32px) saturate(135%);
     transform: translateY(100%);
     transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.3, 1);
   }
@@ -130,38 +160,38 @@
   }
 
   .passcode-title {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 400;
     color: #fff;
     text-align: center;
     line-height: 1.35;
     padding: 0 34px;
-    margin-bottom: 28px;
-    letter-spacing: -0.3px;
-    text-shadow: 0 1px 12px rgba(0,0,0,0.4);
+    margin-bottom: 26px;
+    letter-spacing: -0.2px;
   }
 
+  /* ===== CIRCULITOS ===== */
   .dots-wrapper {
     display: flex;
     justify-content: center;
-    margin-bottom: 68px;
+    margin-bottom: 66px;
     position: relative;
-    height: 26px;
+    height: 16px;
   }
 
   .dots {
     display: flex;
-    gap: 30px;
+    gap: 21px;
     align-items: center;
     justify-content: center;
     position: relative;
   }
 
   .dot {
-    width: 20px;
-    height: 20px;
+    width: 11.5px;
+    height: 11.5px;
     border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.85);
+    border: 1.5px solid rgba(255,255,255,0.9);
     background: transparent;
     transition: background 0.1s, border-color 0.1s, opacity 0.2s;
   }
@@ -173,12 +203,12 @@
 
   @keyframes iosShake {
     0%   { transform: translateX(0); }
-    10%  { transform: translateX(-18px); }
-    22%  { transform: translateX(14px); }
-    34%  { transform: translateX(-11px); }
-    46%  { transform: translateX(8px); }
-    58%  { transform: translateX(-6px); }
-    70%  { transform: translateX(4px); }
+    10%  { transform: translateX(-16px); }
+    22%  { transform: translateX(13px); }
+    34%  { transform: translateX(-10px); }
+    46%  { transform: translateX(7px); }
+    58%  { transform: translateX(-5px); }
+    70%  { transform: translateX(3.5px); }
     82%  { transform: translateX(-2px); }
     92%  { transform: translateX(1px); }
     100% { transform: translateX(0); }
@@ -191,7 +221,7 @@
   .dots.fade-out .dot.filled {
     background: transparent;
     border-color: rgba(255,255,255,0.85);
-    opacity: 0.3;
+    opacity: 0.35;
   }
 
   /* ===== TECLADO NUMÉRICO ===== */
@@ -204,20 +234,22 @@
   }
 
   .key {
+    width: 86px;
     height: 86px;
+    justify-self: center;
     border-radius: 50%;
-    background: rgba(255,255,255,0.16);
-    border: none;
+    background: rgba(255,255,255,0.17);
+    border: 1px solid rgba(255,255,255,0.03);
     color: #fff;
     font-size: 38px;
     font-weight: 300;
-    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: background 0.1s, transform 0.08s;
+    transition: background 0.08s ease;
     position: relative;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -225,23 +257,12 @@
   }
 
   .key:active {
-    background: rgba(255,255,255,0.38);
-    transform: scale(0.93);
-  }
-
-  @keyframes numberPop {
-    0%   { transform: scale(1); }
-    40%  { transform: scale(1.14); }
-    100% { transform: scale(1); }
-  }
-
-  .key.pop {
-    animation: numberPop 0.18s ease-out;
+    background: rgba(255,255,255,0.42);
   }
 
   .key .sub {
     font-size: 10px;
-    letter-spacing: 2.5px;
+    letter-spacing: 2.4px;
     opacity: 0.55;
     margin-top: 3px;
     font-weight: 500;
@@ -249,12 +270,12 @@
 
   .key.empty {
     background: transparent;
+    border-color: transparent;
     pointer-events: none;
   }
 
   .key.empty:active {
     background: transparent;
-    transform: none;
   }
 
   /* ===== EMERGENCIA / ELIMINAR ===== */
@@ -265,7 +286,7 @@
     right: 0;
     display: flex;
     justify-content: space-between;
-    padding: 0 40px;
+    padding: 0 42px;
     z-index: 6;
   }
 
@@ -273,10 +294,10 @@
     background: transparent;
     border: none;
     color: #fff;
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 400;
-    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
-    letter-spacing: -0.2px;
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+    letter-spacing: -0.1px;
     cursor: pointer;
     padding: 8px 6px;
     -webkit-tap-highlight-color: transparent;
@@ -296,17 +317,18 @@
     background: rgba(0, 0, 0, 0.9);
     color: #0f0;
     font-family: 'Courier New', monospace;
-    font-size: 36px;
+    font-size: 32px;
     font-weight: bold;
     letter-spacing: 8px;
     padding: 12px 26px;
-    border-radius: 12px;
+    border-radius: 14px;
     border: 2px solid #0f0;
     z-index: 40;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.18s, transform 0.18s;
     text-shadow: 0 0 10px #0f0;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
   }
 
   .revealed-pass.show {
@@ -314,7 +336,7 @@
     transform: translateX(-50%) scale(1);
   }
 
-  /* ===== PANTALLA DE DESBLOQUEO SIMULADO ===== */
+  /* ===== PANTALLA NEGRA DE DESBLOQUEO ===== */
   .unlocked-screen {
     position: absolute;
     inset: 0;
@@ -336,13 +358,16 @@
     .passcode-panel { padding-top: calc(5vh + 52px); }
     .time { font-size: 92px; }
     .date { margin-top: 54px; }
-    .passcode-title { font-size: 18px; margin-bottom: 22px; }
-    .dots-wrapper { margin-bottom: 48px; height: 24px; }
-    .dot { width: 18px; height: 18px; }
-    .dots { gap: 26px; }
-    .key { height: 76px; font-size: 34px; }
-    .keypad { gap: 14px 22px; width: 278px; }
-    .bottom-actions { bottom: 40px; }
+    .passcode-title { font-size: 17px; margin-bottom: 22px; }
+    .dots-wrapper { margin-bottom: 46px; height: 14px; }
+    .dot { width: 11px; height: 11px; }
+    .dots { gap: 19px; }
+    .key { width: 76px; height: 76px; font-size: 34px; }
+    .keypad { gap: 14px 22px; width: 276px; }
+    .bottom-actions { bottom: 42px; }
+    .lock-shortcuts { bottom: 36px; padding: 0 38px; }
+    .shortcut { width: 48px; height: 48px; }
+    .shortcut svg { width: 22px; height: 22px; }
   }
 
   @media (max-height: 680px) {
@@ -350,14 +375,17 @@
     .lock-screen { top: 4vh; }
     .passcode-panel { padding-top: calc(4vh + 44px); }
     .time { font-size: 76px; }
-    .date { margin-top: 44px; }
-    .passcode-title { font-size: 17px; margin-bottom: 16px; }
-    .dots-wrapper { margin-bottom: 34px; height: 22px; }
-    .dot { width: 16px; height: 16px; }
-    .dots { gap: 22px; }
-    .key { height: 66px; font-size: 30px; }
-    .keypad { gap: 10px 18px; width: 250px; }
-    .bottom-actions { bottom: 30px; }
+    .date { margin-top: 44px; font-size: 19px; }
+    .passcode-title { font-size: 16px; margin-bottom: 16px; }
+    .dots-wrapper { margin-bottom: 32px; height: 13px; }
+    .dot { width: 10px; height: 10px; }
+    .dots { gap: 18px; }
+    .key { width: 66px; height: 66px; font-size: 30px; }
+    .keypad { gap: 10px 18px; width: 246px; }
+    .bottom-actions { bottom: 32px; }
+    .lock-shortcuts { bottom: 28px; padding: 0 32px; }
+    .shortcut { width: 44px; height: 44px; }
+    .shortcut svg { width: 20px; height: 20px; }
   }
 </style>
 </head>
@@ -369,6 +397,18 @@
   <div class="lock-screen" id="lockScreen">
     <div class="date" id="date">Lunes, 21 de diciembre</div>
     <div class="time" id="time">11:54</div>
+
+    <div class="lock-shortcuts">
+      <!-- Solo botón de cámara a la derecha -->
+      <div class="shortcut" aria-label="Cámara">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M8.7 5.4 9.5 4.1c.2-.35.55-.55.95-.55h3.1c.4 0 .75.2.95.55l.8 1.3h3.2c1.4 0 2.5 1.1 2.5 2.5v8.5c0 1.4-1.1 2.5-2.5 2.5h-13c-1.4 0-2.5-1.1-2.5-2.5V7.9c0-1.4 1.1-2.5 2.5-2.5h3.2Z" fill="#fff"/>
+          <circle cx="12" cy="12.2" r="3.6" fill="#3a3a3c"/>
+          <circle cx="12" cy="12.2" r="2.2" fill="#fff"/>
+          <circle cx="17.6" cy="8.6" r=".75" fill="#3a3a3c"/>
+        </svg>
+      </div>
+    </div>
   </div>
 
   <div class="passcode-panel" id="passcodePanel">
@@ -400,10 +440,7 @@
   </div>
 
   <div class="revealed-pass" id="revealedPass"></div>
-
   <div class="unlocked-screen" id="unlockedScreen"></div>
-
-  <!-- Pantalla negra inicial -->
   <div class="screen-off" id="screenOff"></div>
 </div>
 
@@ -430,7 +467,6 @@
   let isUnlocked = false;
   let isAwake = false;
 
-  // --- Despertar con un toque ---
   function wakeUp(e) {
     if (isAwake) return;
     e.preventDefault();
@@ -442,7 +478,6 @@
   screenOff.addEventListener('touchstart', wakeUp, { passive: false });
   screenOff.addEventListener('mousedown', wakeUp);
 
-  // --- Reloj y fecha ---
   function updateClock() {
     const now = new Date();
     const h = now.getHours();
@@ -476,7 +511,6 @@
     });
   }
 
-  // --- Deslizar hacia arriba ---
   let touchStartY = 0;
   let touchStartTime = 0;
 
@@ -514,7 +548,6 @@
     updateDots();
   }
 
-  // --- Desbloqueo correcto (3001) ---
   function unlockSuccess() {
     isUnlocked = true;
 
@@ -541,14 +574,9 @@
     }, 300);
   }
 
-  function addDigit(d, btn) {
+  function addDigit(d) {
     if (!isAwake || isResetting || isUnlocked) return;
     if (entered.length >= passLength) return;
-
-    if (btn) {
-      btn.classList.add('pop');
-      setTimeout(() => btn.classList.remove('pop'), 180);
-    }
 
     entered += d;
     updateDots();
@@ -613,12 +641,11 @@
 
   newKeypad.querySelectorAll('.key[data-num]').forEach(btn => {
     if (btn.dataset.num === '0') return;
-    btn.addEventListener('click', () => addDigit(btn.dataset.num, btn));
+    btn.addEventListener('click', () => addDigit(btn.dataset.num));
   });
 
   deleteBtn.addEventListener('click', deleteDigit);
 
-  // --- Truco del 0 ---
   let holdTimeout = null;
   let holdActive = false;
   let justHeld = false;
@@ -646,7 +673,7 @@
     if (justHeld) {
       revealedPass.classList.remove('show');
     } else {
-      addDigit('0', zeroBtn);
+      addDigit('0');
     }
     holdActive = false;
     setTimeout(() => { justHeld = false; }, 60);
