@@ -20,18 +20,19 @@
   html, body {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     background: #000;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "Helvetica Neue", sans-serif;
   }
 
   .phone {
+    position: fixed;
+    inset: 0;
     width: 100%;
-    height: 100%;
-    position: relative;
+    height: 100dvh;
     overflow: hidden;
     background: #000;
-    padding-top: 6vh;
   }
 
   /* ===== PANTALLA NEGRA INICIAL ===== */
@@ -53,16 +54,36 @@
   /* ===== FONDO DE PANTALLA ===== */
   .wallpaper {
     position: absolute;
-    inset: 0;
+    inset: -2px;
     z-index: 0;
     background-color: #000;
     background-image:
-      linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.06) 26%, rgba(0,0,0,0.06) 74%, rgba(0,0,0,0.78) 100%),
-      url('wallpaper.jpg');
+      linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.0) 22%, rgba(0,0,0,0.0) 76%, rgba(0,0,0,0.35) 100%),
+      url('wallpaper');
     background-size: cover;
     background-position: center;
-    transform: scale(1.015);
     transition: filter 0.35s ease, transform 0.35s ease;
+  }
+
+  /* Blur oscuro inferior pequeño: solo 1/16 de la pantalla (~6.25vh) */
+  .wallpaper::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6.25vh;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.82) 0%,
+      rgba(0, 0, 0, 0.45) 45%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+    pointer-events: none;
   }
 
   .wallpaper.blurred {
@@ -73,10 +94,7 @@
   /* ===== PANTALLA DE BLOQUEO ===== */
   .lock-screen {
     position: absolute;
-    top: 6vh;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     z-index: 2;
     display: flex;
     flex-direction: column;
@@ -92,50 +110,52 @@
   }
 
   .date {
-    margin-top: 68px;
-    font-size: 22px;
+    margin-top: calc(env(safe-area-inset-top, 0px) + 54px);
+    font-size: 21px;
     font-weight: 600;
-    letter-spacing: -0.45px;
-    text-shadow: 0 2px 14px rgba(0,0,0,0.25);
+    letter-spacing: -0.4px;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.35);
   }
 
   .time {
-    margin-top: 2px;
-    font-size: 112px;
+    margin-top: -2px;
+    font-size: clamp(86px, 23.5vw, 104px);
     font-weight: 700;
-    letter-spacing: -5.5px;
-    line-height: 1.02;
-    text-shadow: 0 2px 18px rgba(0,0,0,0.22);
+    letter-spacing: -4.5px;
+    line-height: 1.04;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.35);
     font-variant-numeric: tabular-nums;
   }
 
-  /* ===== BOTÓN CÁMARA (ABAJO A LA DERECHA) ===== */
+  /* ===== BOTÓN CÁMARA ===== */
   .lock-shortcuts {
     position: absolute;
-    bottom: 48px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
     left: 0;
     right: 0;
     display: flex;
     justify-content: flex-end;
-    padding: 0 44px;
+    padding: 0 28px;
   }
 
   .shortcut {
-    width: 54px;
-    height: 54px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: rgba(58, 58, 60, 0.72);
-    border: 1px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(44, 44, 46, 0.62);
+    border: 1px solid rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .shortcut svg {
     display: block;
-    width: 25px;
-    height: 25px;
+    width: 22px;
+    height: 22px;
   }
 
   /* ===== PANEL DE CONTRASEÑA ===== */
@@ -147,7 +167,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-top: calc(6vh + 64px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 58px);
     background: rgba(0, 0, 0, 0.38);
     backdrop-filter: blur(32px) saturate(135%);
     -webkit-backdrop-filter: blur(32px) saturate(135%);
@@ -281,7 +301,7 @@
   /* ===== EMERGENCIA / ELIMINAR ===== */
   .bottom-actions {
     position: absolute;
-    bottom: 52px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
     left: 0;
     right: 0;
     display: flex;
@@ -353,39 +373,27 @@
   }
 
   @media (max-height: 780px) {
-    .phone { padding-top: 5vh; }
-    .lock-screen { top: 5vh; }
-    .passcode-panel { padding-top: calc(5vh + 52px); }
-    .time { font-size: 92px; }
-    .date { margin-top: 54px; }
+    .date { margin-top: calc(env(safe-area-inset-top, 0px) + 44px); }
+    .time { font-size: 84px; }
+    .passcode-panel { padding-top: calc(env(safe-area-inset-top, 0px) + 48px); }
     .passcode-title { font-size: 17px; margin-bottom: 22px; }
     .dots-wrapper { margin-bottom: 46px; height: 14px; }
     .dot { width: 11px; height: 11px; }
     .dots { gap: 19px; }
     .key { width: 76px; height: 76px; font-size: 34px; }
     .keypad { gap: 14px 22px; width: 276px; }
-    .bottom-actions { bottom: 42px; }
-    .lock-shortcuts { bottom: 36px; padding: 0 38px; }
-    .shortcut { width: 48px; height: 48px; }
-    .shortcut svg { width: 22px; height: 22px; }
   }
 
   @media (max-height: 680px) {
-    .phone { padding-top: 4vh; }
-    .lock-screen { top: 4vh; }
-    .passcode-panel { padding-top: calc(4vh + 44px); }
-    .time { font-size: 76px; }
-    .date { margin-top: 44px; font-size: 19px; }
+    .date { margin-top: calc(env(safe-area-inset-top, 0px) + 36px); font-size: 19px; }
+    .time { font-size: 68px; }
+    .passcode-panel { padding-top: calc(env(safe-area-inset-top, 0px) + 40px); }
     .passcode-title { font-size: 16px; margin-bottom: 16px; }
     .dots-wrapper { margin-bottom: 32px; height: 13px; }
     .dot { width: 10px; height: 10px; }
     .dots { gap: 18px; }
     .key { width: 66px; height: 66px; font-size: 30px; }
     .keypad { gap: 10px 18px; width: 246px; }
-    .bottom-actions { bottom: 32px; }
-    .lock-shortcuts { bottom: 28px; padding: 0 32px; }
-    .shortcut { width: 44px; height: 44px; }
-    .shortcut svg { width: 20px; height: 20px; }
   }
 </style>
 </head>
@@ -395,11 +403,10 @@
   <div class="wallpaper" id="wallpaper"></div>
 
   <div class="lock-screen" id="lockScreen">
-    <div class="date" id="date">Lunes, 21 de diciembre</div>
-    <div class="time" id="time">11:54</div>
+    <div class="date" id="date">Martes, 22 de diciembre</div>
+    <div class="time" id="time">10:52</div>
 
     <div class="lock-shortcuts">
-      <!-- Solo botón de cámara a la derecha -->
       <div class="shortcut" aria-label="Cámara">
         <svg viewBox="0 0 24 24" fill="none">
           <path d="M8.7 5.4 9.5 4.1c.2-.35.55-.55.95-.55h3.1c.4 0 .75.2.95.55l.8 1.3h3.2c1.4 0 2.5 1.1 2.5 2.5v8.5c0 1.4-1.1 2.5-2.5 2.5h-13c-1.4 0-2.5-1.1-2.5-2.5V7.9c0-1.4 1.1-2.5 2.5-2.5h3.2Z" fill="#fff"/>
