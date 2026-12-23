@@ -67,7 +67,7 @@
     transition: filter 0.35s ease, transform 0.35s ease;
   }
 
-  /* Blur oscuro inferior: solo 1/16 de la pantalla (~6.25vh) */
+  /* Blur oscuro inferior: solo 1/16 de la pantalla */
   .wallpaper::after {
     content: '';
     position: absolute;
@@ -101,7 +101,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    color: #fff;
+    color: #8e8e93;
     transition: opacity 0.32s ease, transform 0.32s ease;
     pointer-events: none;
   }
@@ -116,8 +116,8 @@
     font-size: 21px;
     font-weight: 600;
     letter-spacing: -0.4px;
-    color: #fff;
-    text-shadow: 0 1px 6px rgba(0,0,0,0.35);
+    color: #8e8e93;
+    text-shadow: none;
   }
 
   .time {
@@ -126,9 +126,32 @@
     font-weight: 700;
     letter-spacing: -4.5px;
     line-height: 1.04;
-    color: #fff;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    color: #8e8e93;
+    text-shadow: none;
     font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== DOS PUNTOS CIRCULARES ===== */
+  .colon {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 0.58em;
+    gap: 0.2em;
+    margin: 0 0.05em;
+    transform: translateY(-0.04em);
+  }
+
+  .colon i {
+    display: block;
+    width: 0.125em;
+    height: 0.125em;
+    border-radius: 50%;
+    background: #8e8e93;
   }
 
   /* ===== PANEL DE CONTRASEÑA ===== */
@@ -181,8 +204,8 @@
   }
 
   .dot {
-    width: 11.5px;
-    height: 11.5px;
+    width: 13.5px;
+    height: 13.5px;
     border-radius: 50%;
     border: 1.5px solid rgba(255,255,255,0.9);
     background: transparent;
@@ -346,9 +369,9 @@
   }
 
   @media (max-height: 780px) {
-    .date { margin-top: calc(env(safe-area-inset-top, 0px) + 44px); }
+    .date { margin-top: calc(env(safe-area-inset-top, 0px) + 19px); }
     .time { font-size: 84px; }
-    .passcode-panel { padding-top: calc(env(safe-area-inset-top, 0px) + 48px); }
+    .passcode-panel { padding-top: calc(env(safe-area-inset-top, 0px) + 19px); }
     .passcode-title { font-size: 17px; margin-bottom: 22px; }
     .dots-wrapper { margin-bottom: 46px; height: 14px; }
     .dot { width: 11px; height: 11px; }
@@ -375,11 +398,15 @@
 <div class="phone" id="phone">
   <div class="wallpaper" id="wallpaper"></div>
 
+  <!-- ===== PANTALLA DE BLOQUEO ===== -->
   <div class="lock-screen" id="lockScreen">
     <div class="date" id="date">Martes, 22 de diciembre</div>
-    <div class="time" id="time">10:52</div>
+    <div class="time" id="time">
+      <span id="hour">10</span><span class="colon"><i></i><i></i></span><span id="minute">52</span>
+    </div>
   </div>
 
+  <!-- ===== PANEL DE CONTRASEÑA ===== -->
   <div class="passcode-panel" id="passcodePanel">
     <div class="passcode-title">Desliza hacia arriba para Face ID o usa<br>el código</div>
 
@@ -424,7 +451,8 @@
   const keypad = document.getElementById('keypad');
   const revealedPass = document.getElementById('revealedPass');
   const wallpaper = document.getElementById('wallpaper');
-  const timeEl = document.getElementById('time');
+  const hourEl = document.getElementById('hour');
+  const minuteEl = document.getElementById('minute');
   const dateEl = document.getElementById('date');
   const unlockedScreen = document.getElementById('unlockedScreen');
   const screenOff = document.getElementById('screenOff');
@@ -447,12 +475,15 @@
   screenOff.addEventListener('touchstart', wakeUp, { passive: false });
   screenOff.addEventListener('mousedown', wakeUp);
 
+  // --- Reloj en tiempo real con dos puntos circulares ---
   function updateClock() {
     const now = new Date();
     const h = now.getHours();
     const m = String(now.getMinutes()).padStart(2, '0');
-    const h12 = h % 12 || 12;
-    timeEl.textContent = h12 + ':' + m;
+    const h12 = String(h % 12 || 12);
+
+    hourEl.textContent = h12;
+    minuteEl.textContent = m;
 
     const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
